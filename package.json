@@ -62,10 +62,9 @@
   "scripts": {
     "test": "mocha 'test/**/*-test.js' && eslint src test",
     "build": "rm -rf dist && rollup -c",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm test && npm run build"
   },
   "engines": {
     "node": ">=12"
   }
 }
-
