@@ -8,7 +8,7 @@ import {fitExtent, fitSize, fitWidth, fitHeight} from "./fit.js";
 function multiplex(streams) {
   var n = streams.length;
   return {
-    point: function(x, y) { var i = -1; while (++i < n) streams[i].point(x, y); },
+    point: function(x, y, z) { var i = -1; while (++i < n) streams[i].point(x, y, z); },
     sphere: function() { var i = -1; while (++i < n) streams[i].sphere(); },
     lineStart: function() { var i = -1; while (++i < n) streams[i].lineStart(); },
     lineEnd: function() { var i = -1; while (++i < n) streams[i].lineEnd(); },
@@ -31,11 +31,11 @@ export default function() {
       point, pointStream = {point: function(x, y) { point = [x, y]; }};
 
   function albersUsa(coordinates) {
-    var x = coordinates[0], y = coordinates[1];
+    var x = coordinates[0], y = coordinates[1], z = coordinates[2];
     return point = null,
-        (lower48Point.point(x, y), point)
-        || (alaskaPoint.point(x, y), point)
-        || (hawaiiPoint.point(x, y), point);
+        (lower48Point.point(x, y, z), point)
+        || (alaskaPoint.point(x, y, z), point)
+        || (hawaiiPoint.point(x, y, z), point);
   }
 
   albersUsa.invert = function(coordinates) {
