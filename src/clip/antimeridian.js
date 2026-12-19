@@ -1,4 +1,5 @@
 import clip from "./index.js";
+import {elevationAt} from "./elevation.js";
 import {abs, atan, cos, epsilon, halfPi, pi, sin} from "../math.js";
 
 export default clip(
@@ -15,6 +16,7 @@ function clipAntimeridianLine(stream) {
   var lambda0 = NaN,
       phi0 = NaN,
       sign0 = NaN,
+      elevation0,
       clean; // no intersections
 
   return {
@@ -24,26 +26,32 @@ function clipAntimeridianLine(stream) {
     },
     point: function(lambda1, phi1, elevation) {
       var sign1 = lambda1 > 0 ? pi : -pi,
-          delta = abs(lambda1 - lambda0);
+          delta = abs(lambda1 - lambda0),
+          a, b, e;
       if (abs(delta - pi) < epsilon) { // line crosses a pole
-        stream.point(lambda0, phi0 = (phi0 + phi1) / 2 > 0 ? halfPi : -halfPi, elevation);
-        stream.point(sign0, phi0, elevation);
+        a = [lambda0, phi0, elevation0], b = [lambda1, phi1, elevation];
+        phi0 = (phi0 + phi1) / 2 > 0 ? halfPi : -halfPi;
+        e = elevationAt(a, b, [lambda0, phi0]);
+        stream.point(lambda0, phi0, e);
+        stream.point(sign0, phi0, e);
         stream.lineEnd();
         stream.lineStart();
-        stream.point(sign1, phi0, elevation);
-        stream.point(lambda1, phi0, elevation);
+        stream.point(sign1, phi0, e);
+        stream.point(lambda1, phi0, e);
         clean = 0;
       } else if (sign0 !== sign1 && delta >= pi) { // line crosses antimeridian
         if (abs(lambda0 - sign0) < epsilon) lambda0 -= sign0 * epsilon; // handle degeneracies
         if (abs(lambda1 - sign1) < epsilon) lambda1 -= sign1 * epsilon;
+        a = [lambda0, phi0, elevation0], b = [lambda1, phi1, elevation];
         phi0 = clipAntimeridianIntersect(lambda0, phi0, lambda1, phi1);
-        stream.point(sign0, phi0, elevation);
+        e = elevationAt(a, b, [sign0, phi0]);
+        stream.point(sign0, phi0, e);
         stream.lineEnd();
         stream.lineStart();
-        stream.point(sign1, phi0, elevation);
+        stream.point(sign1, phi0, e);
         clean = 0;
       }
-      stream.point(lambda0 = lambda1, phi0 = phi1, elevation);
+      stream.point(lambda0 = lambda1, phi0 = phi1, elevation0 = elevation);
       sign0 = sign1;
     },
     lineEnd: function() {

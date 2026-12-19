@@ -1,7 +1,6 @@
 import compose from "./compose.js";
 import {abs, asin, atan2, cos, degrees, pi, radians, sin, tau} from "./math.js";
 
-
 function rotationIdentity(lambda, phi) {
   if (abs(lambda) > pi) lambda -= Math.round(lambda / tau) * tau;
   return [lambda, phi];

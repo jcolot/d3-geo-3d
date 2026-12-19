@@ -2,6 +2,7 @@ import {cartesian, cartesianAddInPlace, cartesianCross, cartesianDot, cartesianS
 import {circleStream} from "../circle.js";
 import {abs, cos, epsilon, pi, radians, sqrt} from "../math.js";
 import pointEqual from "../pointEqual.js";
+import {elevationAt} from "./elevation.js";
 import clip from "./index.js";
 
 export default function(radius) {
@@ -34,7 +35,7 @@ export default function(radius) {
         clean = 1;
       },
       point: function(lambda, phi, elevation) {
-        var point1 = [lambda, phi],
+        var point1 = [lambda, phi, elevation],
             point2,
             v = visible(lambda, phi),
             c = smallRadius
@@ -52,11 +53,11 @@ export default function(radius) {
             // outside going in
             stream.lineStart();
             point2 = intersect(point1, point0);
-            stream.point(point2[0], point2[1], elevation);
+            stream.point(point2[0], point2[1], point2[2] = elevationAt(point0, point1, point2));
           } else {
             // inside going out
             point2 = intersect(point0, point1);
-            stream.point(point2[0], point2[1], elevation, 2); // 2 used in rejoin
+            stream.point(point2[0], point2[1], point2[2] = elevationAt(point0, point1, point2), 2); // 2 used in rejoin
             stream.lineEnd();
           }
           point0 = point2;
@@ -68,14 +69,14 @@ export default function(radius) {
             clean = 0;
             if (smallRadius) {
               stream.lineStart();
-              stream.point(t[0][0], t[0][1], elevation);
-              stream.point(t[1][0], t[1][1], elevation);
+              stream.point(t[0][0], t[0][1], elevationAt(point0, point1, t[0]));
+              stream.point(t[1][0], t[1][1], elevationAt(point0, point1, t[1]));
               stream.lineEnd();
             } else {
-              stream.point(t[1][0], t[1][1], elevation);
+              stream.point(t[1][0], t[1][1], elevationAt(point0, point1, t[1]));
               stream.lineEnd();
               stream.lineStart();
-              stream.point(t[0][0], t[0][1], elevation, 2); // 2 used in rejoin
+              stream.point(t[0][0], t[0][1], elevationAt(point0, point1, t[0]), 3); // 3 used in rejoin
             }
           }
         }
