@@ -28,27 +28,36 @@ npm install d3-geo-3d
 ## Usage
 
 ```js
-import { geoPath, geoProjection } from "d3-geo-3d";
+import { geoOrthographicElevation, geoPath } from "d3-geo-3d";
 
-const earthRadius = 6371000; // meters
+const projection = geoOrthographicElevation().rotate([-10, -20]);
+const path = geoPath(projection);
 
-// A raw orthographic projection that raises points above the sphere.
-// lambda and phi are in radians; h is the elevation, exactly as in the GeoJSON.
-function orthographicElevationRaw(lambda, phi, h) {
-  const r = 1 + h / earthRadius;
-  return [r * Math.cos(phi) * Math.sin(lambda), r * Math.sin(phi)];
-}
-
-const projection = geoProjection(orthographicElevationRaw)
-  .scale(250)
-  .clipAngle(90);
-
-projection([10, 20, 400000]); // [x, y]
-
-geoPath(projection)({
+// Elevations are in meters by default.
+path({
   type: "LineString",
-  coordinates: [[0, 0, 0], [40, 20, 400000]]
+  coordinates: [[0, 0, 0], [60, 20, 2000000], [130, 10, 0]]
 });
+```
+
+### geoOrthographicElevation()
+
+An orthographic projection that raises points above the globe and hides what is behind it. Elevated points and lines stay visible beyond the horizon until the globe covers them, and lines are cut exactly there.
+
+- `projection.radius([radius])` gets or sets the radius of the globe, in the unit of your elevations. It defaults to 6371000, for meters; use 6371 for kilometers.
+- Polygons are always clipped to the facing hemisphere, whatever their elevation.
+- Calling `clipAngle` or `preclip` replaces the horizon visibility.
+- `projection.invert` assumes the point is on the surface.
+
+### Your own projection
+
+The raw projection receives elevation as its third argument:
+
+```js
+import { geoProjection } from "d3-geo-3d";
+
+// lambda and phi are in radians; h is the elevation, exactly as in the GeoJSON.
+const projection = geoProjection((lambda, phi, h) => [lambda, phi + h / 6371000]);
 ```
 
 ---
@@ -56,8 +65,8 @@ geoPath(projection)({
 ## What’s Different from d3-geo?
 
 - **Elevation parameter:** Coordinates may be `[λ, φ, h]`. The elevation `h` is passed unchanged, in whatever unit your data uses, as the third argument of the raw projection. It defaults to 0.
-- **Custom raw projections only:** The built-in projections (`geoMercator`, `geoOrthographic`, etc.) ignore elevation. Write a raw projection, as above, to use it.
-- **Clipping:** Elevation is interpolated where lines and polygons are cut by the antimeridian or a clip circle, and along the resulting polygon edges. Visibility is still tested at the surface, so a high point beyond the clip circle is hidden.
+- **Where elevation applies:** `geoOrthographicElevation` and your own raw projections use it. The projections inherited from d3-geo (`geoMercator`, `geoOrthographic`, etc.) ignore it.
+- **Clipping:** Elevation is interpolated where lines and polygons are cut by the antimeridian or a clip circle, and along the resulting polygon edges. With `clipAngle`, visibility is tested at the surface, so a high point beyond the clip circle is hidden; `geoOrthographicElevation` takes height into account.
 - **Two-dimensional output:** Projected points are `[x, y]`, and `projection.invert` returns `[λ, φ]` without elevation.
 - **Compatibility:** Works with existing D3 workflows, but experimental.
 
