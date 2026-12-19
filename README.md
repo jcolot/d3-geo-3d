@@ -22,24 +22,43 @@
 ## Installation
 
 ```bash
-npm install @jcolot/d3-geo-3d
-# or
 npm install d3-geo-3d
 ```
 
 ## Usage
 
 ```js
-import { geoProjection } from "@jcolot/d3-geo-3d";
+import { geoPath, geoProjection } from "d3-geo-3d";
 
-// Now supports elevation: [longitude, latitude, elevation]
+const earthRadius = 6371000; // meters
+
+// A raw orthographic projection that raises points above the sphere.
+// lambda and phi are in radians; h is the elevation, exactly as in the GeoJSON.
+function orthographicElevationRaw(lambda, phi, h) {
+  const r = 1 + h / earthRadius;
+  return [r * Math.cos(phi) * Math.sin(lambda), r * Math.sin(phi)];
+}
+
+const projection = geoProjection(orthographicElevationRaw)
+  .scale(250)
+  .clipAngle(90);
+
+projection([10, 20, 400000]); // [x, y]
+
+geoPath(projection)({
+  type: "LineString",
+  coordinates: [[0, 0, 0], [40, 20, 400000]]
+});
 ```
 
 ---
 
 ## What’s Different from d3-geo?
 
-- **Elevation parameter:** Coordinates are now `[λ, φ, h]` where `h` is height (in meters).
+- **Elevation parameter:** Coordinates may be `[λ, φ, h]`. The elevation `h` is passed unchanged, in whatever unit your data uses, as the third argument of the raw projection. It defaults to 0.
+- **Custom raw projections only:** The built-in projections (`geoMercator`, `geoOrthographic`, etc.) ignore elevation. Write a raw projection, as above, to use it.
+- **Clipping:** Elevation is interpolated where lines and polygons are cut by the antimeridian or a clip circle, and along the resulting polygon edges. Visibility is still tested at the surface, so a high point beyond the clip circle is hidden.
+- **Two-dimensional output:** Projected points are `[x, y]`, and `projection.invert` returns `[λ, φ]` without elevation.
 - **Compatibility:** Works with existing D3 workflows, but experimental.
 
 ---
