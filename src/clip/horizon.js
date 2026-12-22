@@ -1,22 +1,41 @@
 import {cartesian, cartesianDot, spherical} from "../cartesian.js";
-import {acos, ceil, epsilon, radians, sin, sqrt} from "../math.js";
+import {acos, ceil, cos, epsilon, radians, sin, sqrt} from "../math.js";
 import clipCircle from "./circle.js";
 
 var step = 2 * radians, // maximum angle between visibility samples
-    clipRadius = (90 + epsilon) * radians,
-    minX = -sin(epsilon * radians); // tolerance for points on the horizon
+    near = 1e-3; // hides what is beside or behind the viewer
 
-// Hides what an opaque sphere of the given radius occludes when viewed from
-// infinity along the x-axis (longitude 0°, latitude 0°). Elevations are in the
-// same unit as the radius. Elevated points and lines remain visible beyond the
+// Hides what an opaque sphere of the given radius occludes when viewed along the
+// x-axis (longitude 0°, latitude 0°), from the given distance to its center in
+// sphere radii, or from infinity by default. Elevations are in the same unit as
+// the radius. Elevated points and lines remain visible beyond the
 // horizon while they stand out from behind the sphere. Polygons are clipped to
-// the facing hemisphere, regardless of elevation.
-export default function(radius) {
+// the part of the surface that faces the viewer, regardless of elevation.
+export default function(radius, distance) {
+  var d = distance ? 1 / distance : 0,
+      clipRadius = acos(d) + epsilon * radians, // tolerance for points on the horizon
+      minX = cos(clipRadius),
+      tangent = sqrt(1 - d * d);
 
-  // c is the unit vector of the point, h its elevation.
+  // Whether a point is in front of the viewer.
+  function ahead(c, h) {
+    return !d || 1 - d * (1 + (+h || 0) / radius) * c[0] > near;
+  }
+
+  // c is the unit vector of the point, h its elevation. Beyond the horizon, a
+  // point is visible if it is outside of the cone that is tangent to the sphere.
   function visible(c, h) {
-    return c[0] >= minX
-        || h > 0 && (1 + h / radius) * sqrt(c[1] * c[1] + c[2] * c[2]) > 1;
+    if (!ahead(c, h)) return false;
+    if (c[0] >= minX) return true;
+    var r = 1 + h / radius;
+    return h > 0 && r * sqrt(c[1] * c[1] + c[2] * c[2]) * tangent > 1 - d * r * c[0];
+  }
+
+  // Whether the arc between two points is visible for sure. It is if both ends
+  // face the viewer, and if it stays below them.
+  function facing(a, ha, b, hb) {
+    var x = d ? minX : 0;
+    return a[0] >= x && b[0] >= x && (!d || 1 - d * (1 + (ha > hb ? ha : hb) / radius) > near);
   }
 
   return function(sink) {
@@ -69,7 +88,7 @@ export default function(radius) {
           v1 = visible(c1, h1);
       if (!c0) {
         if (v1) sink.lineStart();
-      } else if (!(c0[0] >= 0 && c1[0] >= 0)) { // else the arc faces the viewer
+      } else if (!facing(c0, h0, c1, h1)) {
         cut(c0, h0, v0, c1, h1, v1);
       }
       if (v1) sink.point(lambda, phi, elevation);
@@ -79,7 +98,7 @@ export default function(radius) {
     // Starts and ends lines wherever visibility changes along the great arc from
     // a to b. With varying elevation, this may happen several times.
     function cut(a, ha, va, b, hb, vb) {
-      if (!va && !vb && ha <= 0 && hb <= 0) return;
+      if (!va && !vb && ha <= 0 && hb <= 0 && a[0] <= 0 && b[0] <= 0) return;
 
       var angle = acos(cartesianDot(a, b)),
           k = sin(angle),

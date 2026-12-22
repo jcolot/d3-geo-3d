@@ -56,6 +56,16 @@ An orthographic projection that raises points above the globe and hides what is 
 - Calling `clipAngle` or `preclip` replaces the horizon visibility.
 - `projection.invert` assumes the point is on the surface.
 
+### geoPerspectiveElevation()
+
+Like `geoOrthographicElevation`, but seen from a finite distance, as a camera would: nearer things look larger, and less than half of the globe is visible. It also has `projection.radius`, and the same notes apply.
+
+- `projection.distance([distance])` gets or sets the distance from the center of the globe to the viewer, in globe radii. It must be greater than 1, and defaults to 2. The larger it is, the closer the result is to `geoOrthographicElevation`.
+- The scale applies at the center of the globe, so changing the distance keeps the size of what is there.
+- Points and lines beside or behind the viewer are hidden. Polygons must be lower than the viewer.
+
+To add stars, which are infinitely far away, draw them first with `geoGnomonic`: see [examples/stars.js](examples/stars.js).
+
 ### Your own projection
 
 The raw projection receives elevation as its third argument:
@@ -72,8 +82,8 @@ const projection = geoProjection((lambda, phi, h) => [lambda, phi + h / 6371000]
 ## What’s Different from d3-geo?
 
 - **Elevation parameter:** Coordinates may be `[λ, φ, h]`. The elevation `h` is passed unchanged, in whatever unit your data uses, as the third argument of the raw projection. It defaults to 0.
-- **Where elevation applies:** `geoOrthographicElevation` and your own raw projections use it. The projections inherited from d3-geo (`geoMercator`, `geoOrthographic`, etc.) ignore it.
-- **Clipping:** Elevation is interpolated where lines and polygons are cut by the antimeridian or a clip circle, and along the resulting polygon edges. With `clipAngle`, visibility is tested at the surface, so a high point beyond the clip circle is hidden; `geoOrthographicElevation` takes height into account.
+- **Where elevation applies:** `geoOrthographicElevation`, `geoPerspectiveElevation` and your own raw projections use it. The projections inherited from d3-geo (`geoMercator`, `geoOrthographic`, etc.) ignore it.
+- **Clipping:** Elevation is interpolated where lines and polygons are cut by the antimeridian or a clip circle, and along the resulting polygon edges. With `clipAngle`, visibility is tested at the surface, so a high point beyond the clip circle is hidden; `geoOrthographicElevation` and `geoPerspectiveElevation` take height into account.
 - **Two-dimensional output:** Projected points are `[x, y]`, and `projection.invert` returns `[λ, φ]` without elevation.
 - **Compatibility:** Works with existing D3 workflows, but experimental.
 
