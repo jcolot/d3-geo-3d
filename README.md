@@ -13,6 +13,13 @@
   <em>Project and manipulate 3D geographic data: <code>[longitude, latitude, elevation]</code></em>
 </p>
 
+<p align="center">
+  <img src="img/globe.gif" width="480" height="480" alt="A rotating globe with two satellite orbits and several flight arcs, which disappear only where the globe covers them">
+</p>
+<p align="center">
+  <sub>Made with <code>geoOrthographicElevation</code>: see <a href="examples/globe.js">examples/globe.js</a></sub>
+</p>
+
 ---
 
 > ⚠️ <b>Status:</b> Work in progress — APIs may change. Not an official D3 package.
