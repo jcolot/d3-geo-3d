@@ -56,9 +56,9 @@ for (let frame = 0; frame < frames; ++frame) {
 
   context.fillStyle = "#fff";
   context.fillRect(0, 0, size, size);
-  draw({type: "Sphere"}, {fill: "#e3eef7"});
+  draw({type: "Sphere"}, {fill: "#fff"});
   draw(graticule, {stroke: "#c5d3e0", width: 0.5});
-  draw(land, {fill: "#8fb08c"});
+  draw(land, {fill: "#000"});
   draw({type: "Sphere"}, {stroke: "#667"});
   for (const flight of flights) draw(flight, {stroke: "#e8850c", width: 2});
 
