@@ -1,5 +1,6 @@
-import assert from "assert";
-import {geoAlbersUsa, geoMercator, geoPath, geoProjection} from "../src/index.js";
+import assert from "node:assert";
+import {it} from "vitest";
+import {geoAlbersUsa, geoMercator, geoPath, geoProjection} from "d3-geo";
 
 const degrees = 180 / Math.PI;
 

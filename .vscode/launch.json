@@ -4,15 +4,9 @@
     {
       "type": "node",
       "request": "launch",
-      "name": "Debug Mocha Tests",
-      "program": "${workspaceFolder}/node_modules/mocha/bin/_mocha",
-      "args": [
-        "--timeout",
-        "999999",
-        "--colors",
-        "test/**/*-test.js",
-        //"test/projection/clipcircle-test.js" 
-      ],
+      "name": "Debug Vitest Tests",
+      "program": "${workspaceFolder}/node_modules/vitest/vitest.mjs",
+      "args": ["run", "--no-file-parallelism", "--test-timeout=0"],
       "autoAttachChildProcesses": true,
       "internalConsoleOptions": "openOnSessionStart"
     }

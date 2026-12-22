@@ -1,5 +1,6 @@
-import assert from "assert";
-import {geoGraticule10, geoOrthographic, geoOrthographicElevation, geoPath} from "../../src/index.js";
+import assert from "node:assert";
+import {it} from "vitest";
+import {geoGraticule10, geoOrthographic, geoOrthographicElevation, geoPath} from "d3-geo";
 
 const R = 6371000;
 const unit = () => geoOrthographicElevation().scale(1).translate([0, 0]).precision(0);
